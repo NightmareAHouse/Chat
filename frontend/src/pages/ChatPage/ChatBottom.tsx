@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea.tsx"
 import { useState } from "react"
 import { cn } from "cn"
+import { SendHorizontal } from "lucide-react"
 
 export default function ChatBottom() {
   const [message, setMessage] = useState("")
@@ -21,7 +22,7 @@ export default function ChatBottom() {
         className={cn(
           "box-border max-h-34 min-h-12 w-full flex-1",
           "scrollbar-hidden resize-none scroll-pb-2 overflow-y-auto",
-          "rounded-[12px] border border-input bg-red-300 py-2",
+          "rounded-[12px] border border-input bg-background py-2",
           "focus-visible:ring-0"
         )}
         placeholder="Write a message..."
@@ -29,10 +30,12 @@ export default function ChatBottom() {
         value={message}
         onChange={(e) => setMessage(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-            e.preventDefault()
-            sendMessage()
-          }
+          const { key, shiftKey, nativeEvent, preventDefault } = e
+
+          if (key !== "Enter" || shiftKey || nativeEvent.isComposing) return
+
+          preventDefault()
+          sendMessage()
         }}
       />
 
@@ -42,9 +45,9 @@ export default function ChatBottom() {
         aria-label="Send message"
         variant="default"
         size="lg"
-        className="h-12"
+        className="self-end rounded-full"
       >
-        Send
+        <SendHorizontal />
       </Button>
     </form>
   )

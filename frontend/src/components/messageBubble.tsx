@@ -19,7 +19,7 @@ export default function MessageBubble({
       )}
 
       <Card
-        className={`w-fit max-w-[80%] min-w-0 gap-0 rounded-[16px] px-2 py-3 ${userMessage && "bg-primary"}`}
+        className={`w-fit max-w-[80%] min-w-0 gap-0 rounded-[16px] px-2 py-1 ${userMessage && "bg-primary"}`}
       >
         <Typography
           as="p"
