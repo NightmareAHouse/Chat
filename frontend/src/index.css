@@ -46,8 +46,8 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --font-sans: "Inter Variable", sans-serif;
-  --font-heading: "Manrope Variable", sans-serif;
+  --font-sans: "Manrope Variable", sans-serif;
+  --font-heading: "Raleway Variable", sans-serif;
 }
 
 /*
@@ -56,42 +56,41 @@
  * Все пары «текст / фон» проходят WCAG AA (не меньше 4.5 : 1).
  */
 :root {
-  --radius: 0.625rem;                              /* 10px: кнопки и поля; xl ≈ 14px — карточки, 2xl ≈ 18px — модалка */
+  --radius: 0.625rem; /* 10px: кнопки и поля; xl ≈ 14px — карточки, 2xl ≈ 18px — модалка */
 
-  --background: oklch(0.976 0.003 265);            /* фон окна чата */
-  --foreground: oklch(0.21 0.032 265);             /* основной текст */
-  --card: oklch(1 0 0);                            /* шапка чата, поле ввода, чужие сообщения */
+  --background: oklch(0.976 0.003 265); /* фон окна чата */
+  --foreground: oklch(0.21 0.032 265); /* основной текст */
+  --card: oklch(1 0 0); /* шапка чата, поле ввода, чужие сообщения */
   --card-foreground: oklch(0.21 0.032 265);
-  --popover: oklch(1 0 0);                         /* модалка «Новый чат», меню */
+  --popover: oklch(1 0 0); /* модалка «Новый чат», меню */
   --popover-foreground: oklch(0.21 0.032 265);
-
-  --primary: oklch(0.546 0.215 263);               /* кнопки, мои сообщения */
-  --primary-foreground: oklch(1 0 0);              /* 5.2 : 1 */
-  --secondary: oklch(0.963 0.005 258);             /* подложка вкладок «Все / Избранные» */
+  --primary: oklch(0.546 0.215 263); /* кнопки, мои сообщения */
+  --primary-foreground: oklch(1 0 0); /* 5.2 : 1 */
+  --secondary: oklch(0.963 0.005 258); /* подложка вкладок «Все / Избранные» */
   --secondary-foreground: oklch(0.21 0.032 265);
-  --muted: oklch(0.963 0.005 258);                 /* скелетоны, плашка «Сегодня» */
-  --muted-foreground: oklch(0.52 0.024 262);       /* время, подсказки, превью — 4.9–5.5 : 1 */
-  --accent: oklch(0.96 0.008 254);                 /* наведение, выбранный пункт */
+  --muted: oklch(0.963 0.005 258); /* скелетоны, плашка «Сегодня» */
+  --muted-foreground: oklch(0.52 0.024 262); /* время, подсказки, превью — 4.9–5.5 : 1 */
+  --accent: oklch(0.96 0.008 254); /* наведение, выбранный пункт */
   --accent-foreground: oklch(0.21 0.032 265);
 
-  --destructive: oklch(0.505 0.19 28);             /* ошибки валидации, «Не отправлено» */
-  --destructive-foreground: oklch(1 0 0);          /* 6.5 : 1 */
+  --destructive: oklch(0.505 0.19 28); /* ошибки валидации, «Не отправлено» */
+  --destructive-foreground: oklch(1 0 0); /* 6.5 : 1 */
 
-  --border: oklch(0.928 0.006 265);                /* разделители, рамки карточек */
-  --input: oklch(0.872 0.009 258);                 /* рамка полей ввода — чуть темнее border */
-  --ring: oklch(0.546 0.215 263);                  /* фокус — цвет акцента */
+  --border: oklch(0.928 0.006 265); /* разделители, рамки карточек */
+  --input: oklch(0.872 0.009 258); /* рамка полей ввода — чуть темнее border */
+  --ring: oklch(0.546 0.215 263); /* фокус — цвет акцента */
 
-  --chart-1: oklch(0.546 0.215 263);               /* синий */
-  --chart-2: oklch(0.6 0.13 163);                  /* зелёный */
-  --chart-3: oklch(0.666 0.157 58);                /* янтарный — звезда «Избранное» */
-  --chart-4: oklch(0.6 0.19 350);                  /* розовый */
-  --chart-5: oklch(0.55 0.2 294);                  /* фиолетовый */
+  --chart-1: oklch(0.546 0.215 263); /* синий */
+  --chart-2: oklch(0.6 0.13 163); /* зелёный */
+  --chart-3: oklch(0.666 0.157 58); /* янтарный — звезда «Избранное» */
+  --chart-4: oklch(0.6 0.19 350); /* розовый */
+  --chart-5: oklch(0.55 0.2 294); /* фиолетовый */
 
-  --sidebar: oklch(1 0 0);                         /* белый сайдбар на сером фоне */
+  --sidebar: oklch(1 0 0); /* белый сайдбар на сером фоне */
   --sidebar-foreground: oklch(0.21 0.032 265);
-  --sidebar-primary: oklch(0.546 0.215 263);       /* кнопка «Новый чат» */
+  --sidebar-primary: oklch(0.546 0.215 263); /* кнопка «Новый чат» */
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.96 0.008 254);         /* активный чат в списке */
+  --sidebar-accent: oklch(0.96 0.008 254); /* активный чат в списке */
   --sidebar-accent-foreground: oklch(0.21 0.032 265);
   --sidebar-border: oklch(0.928 0.006 265);
   --sidebar-ring: oklch(0.546 0.215 263);
@@ -105,13 +104,15 @@
   --popover: oklch(0.23 0.015 265);
   --popover-foreground: oklch(0.97 0.003 265);
 
-  --primary: oklch(0.66 0.17 263);                 /* светлее, чтобы читаться на тёмном */
-  --primary-foreground: oklch(0.17 0.012 265);     /* тёмный текст на синем — 6 : 1 */
+  --primary: oklch(0.66 0.17 263); /* светлее, чтобы читаться на тёмном */
+  --primary-foreground: oklch(
+    0.17 0.012 265
+  ); /* тёмный текст на синем — 6 : 1 */
   --secondary: oklch(0.27 0.016 265);
   --secondary-foreground: oklch(0.97 0.003 265);
   --muted: oklch(0.27 0.016 265);
-  --muted-foreground: oklch(0.72 0.02 262);        /* 6.1–7.7 : 1 */
-  --accent: oklch(0.29 0.03 263);                  /* лёгкий синий оттенок у выбранного */
+  --muted-foreground: oklch(0.72 0.02 262); /* 6.1–7.7 : 1 */
+  --accent: oklch(0.29 0.03 263); /* лёгкий синий оттенок у выбранного */
   --accent-foreground: oklch(0.97 0.003 265);
 
   --destructive: oklch(0.68 0.19 25);
