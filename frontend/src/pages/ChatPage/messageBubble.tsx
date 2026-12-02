@@ -1,16 +1,14 @@
 import { Card } from "@/components/ui/card"
 import { Typography } from "@/components/ui/typography"
 import { cn } from "cn"
+import { memo } from "react"
 
 type MessageBubbleProps = {
   text: string
   userMessage?: boolean
 }
 
-export default function MessageBubble({
-  text,
-  userMessage = false,
-}: MessageBubbleProps) {
+function MessageBubble({ text, userMessage = false }: MessageBubbleProps) {
   return (
     <div
       className={cn(
@@ -42,3 +40,5 @@ export default function MessageBubble({
     </div>
   )
 }
+
+export default memo(MessageBubble)

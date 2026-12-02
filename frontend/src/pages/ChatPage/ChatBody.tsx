@@ -1,6 +1,6 @@
 import MessageBubble from "@/pages/ChatPage/messageBubble.tsx"
 import type { MessageInterface } from "@/types/messages.type.ts"
-import { useEffect, useRef } from "react"
+import { memo, useEffect, useRef } from "react"
 import { Virtuoso } from "react-virtuoso"
 
 type ChatBodyType = {
@@ -8,7 +8,7 @@ type ChatBodyType = {
   messages: MessageInterface[]
 }
 
-export default function ChatBody({ id, messages }: ChatBodyType) {
+function ChatBody({ id, messages }: ChatBodyType) {
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -48,3 +48,5 @@ export default function ChatBody({ id, messages }: ChatBodyType) {
     />
   )
 }
+
+export default memo(ChatBody)
