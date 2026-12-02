@@ -6,3 +6,9 @@ export interface MessageInterface {
   role: MessageRole
   createdAt: string
 }
+
+export type SendMessageResult =
+  | { success: true; message: MessageInterface }
+  | { success: false; error: string }
+
+export type CreateMessageDto = Pick<MessageInterface, "content">

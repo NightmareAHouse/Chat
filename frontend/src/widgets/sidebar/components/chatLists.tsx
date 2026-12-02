@@ -8,8 +8,8 @@ export default function ChatLists() {
 
   return (
     <div className="flex flex-col gap-1">
-      {sortedChats.map((chat, i) => (
-        <ChatListItem key={i} chat={chat} />
+      {sortedChats.map((chat) => (
+        <ChatListItem key={chat.id} chat={chat} />
       ))}
     </div>
   )

@@ -1,22 +1,39 @@
 import ChatHeader from "@/pages/ChatPage/ChatHeader.tsx"
 import ChatBody from "@/pages/ChatPage/ChatBody.tsx"
-import ChatBottom from "@/pages/ChatPage/ChatBottom.tsx"
+import ChatFooter from "@/pages/ChatPage/ChatFooter.tsx"
 import { useParams } from "react-router-dom"
 import { useChat } from "@/hooks/useChat.ts"
 
 export default function ChatPage() {
   const { id } = useParams()
-  const chat = useChat(id)
+  const {
+    chatData,
+    pendingMessage,
+    isSending,
+    sendMessage,
+    draftMessage,
+    setDraftMessage,
+  } = useChat(id)
 
-  if (!chat) return null
+  if (!chatData) return null
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
-      <ChatHeader title={chat.title} />
+      <ChatHeader title={chatData.title} />
 
-      <ChatBody id={id} messages={chat.messages} />
+      <ChatBody
+        id={id}
+        messages={chatData.messages}
+        pendingMessage={pendingMessage}
+      />
 
-      <ChatBottom />
+      <ChatFooter
+        key={chatData.id}
+        sendMessageHook={sendMessage}
+        draftMessage={draftMessage}
+        setDraftMessage={setDraftMessage}
+        isSending={isSending}
+      />
     </div>
   )
 }
