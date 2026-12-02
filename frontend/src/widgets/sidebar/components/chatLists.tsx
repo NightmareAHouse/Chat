@@ -1,14 +1,15 @@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar.tsx"
 import { Typography } from "@/components/ui/typography"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
+import { useChatStore } from "@/store/chat.store"
 import { NavLink } from "react-router-dom"
 
 export default function ChatLists() {
-  const testCount = [1, 2, 3, 4, 5]
+  const chats = useChatStore((state) => state.chats)
 
   return (
     <div className="flex flex-col gap-1">
-      {testCount.map((_item, i) => (
+      {chats.map((chat, i) => (
         <NavLink
           key={i}
           to={`/chat/${i}`}
@@ -25,11 +26,13 @@ export default function ChatLists() {
             </Avatar>
 
             <div className="flex flex-col">
-              <Typography as="h5">Частный чат</Typography>
+              <Typography as="h5">{chat.title}</Typography>
 
-              <Typography as="label" color="muted">
-                Салам алейкум!
-              </Typography>
+              {chat.lastMessage !== null && (
+                <Typography as="label" color="muted">
+                  {chat.lastMessage.content}
+                </Typography>
+              )}
             </div>
           </div>
         </NavLink>

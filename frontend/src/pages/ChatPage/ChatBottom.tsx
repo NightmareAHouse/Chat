@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea.tsx"
 import { useState } from "react"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 import { SendHorizontal } from "lucide-react"
 
 export default function ChatBottom() {

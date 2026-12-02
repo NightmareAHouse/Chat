@@ -12,12 +12,6 @@ export default function MessageBubble({
 }: MessageBubbleProps) {
   return (
     <div className={`flex flex-col gap-1 ${userMessage && "items-end"}`}>
-      {!userMessage && (
-        <Typography as="default" color="muted" size="sm">
-          Бот
-        </Typography>
-      )}
-
       <Card
         className={`w-fit max-w-[80%] min-w-0 gap-0 rounded-[16px] px-2 py-1 ${userMessage && "bg-primary"}`}
       >
