@@ -1,13 +1,13 @@
 import { Typography } from "@/components/ui/typography"
 import { ArrowLeft } from "lucide-react"
-import { NavLink, useParams } from "react-router-dom"
-import { useChatStore } from "@/store/chat.store.ts"
+import { NavLink } from "react-router-dom"
 import { ChatAvatar } from "@/components/chatAvatar.tsx"
 
-export default function ChatHeader() {
-  const { id } = useParams()
-  const chatInfo = useChatStore((store) => store.chats[Number(id)])
+type ChatHeaderProps = {
+  title: string
+}
 
+export default function ChatHeader({ title }: ChatHeaderProps) {
   return (
     <div className="shrink-0 px-6 py-3 sm:px-4">
       <div className="flex items-center gap-3">
@@ -15,11 +15,11 @@ export default function ChatHeader() {
           <ArrowLeft />
         </NavLink>
 
-        <ChatAvatar title={chatInfo.title} />
+        <ChatAvatar title={title} />
 
         <div className="flex flex-col">
           <Typography as="h2" size="lg" color="default">
-            {chatInfo.title}
+            {title}
           </Typography>
 
           <Typography as="label" size="sm" color="muted">

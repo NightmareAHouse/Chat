@@ -1,10 +1,11 @@
-import type { Message } from "@/types/messages.type"
+import type { MessageInterface } from "@/types/messages.type"
 
 export interface ChatInterface {
   id: string
   title: string
   isFavorite: boolean
-  lastMessage: Message | null
+  messages: MessageInterface[]
+  lastMessage: MessageInterface | null
   createdAt: string
   updatedAt: string
   avatar?: string

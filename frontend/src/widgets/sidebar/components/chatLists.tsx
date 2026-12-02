@@ -1,11 +1,13 @@
 import { Typography } from "@/components/ui/typography"
 import { cn } from "@/lib/utils"
-import { useChatStore } from "@/store/chat.store"
 import { NavLink } from "react-router-dom"
 import { ChatAvatar } from "@/components/chatAvatar.tsx"
+import { useChats } from "@/hooks/useChats.ts"
 
 export default function ChatLists() {
-  const chats = useChatStore((state) => state.chats)
+  const { chats } = useChats()
+
+  if (chats.length === 0) return
 
   return (
     <div className="flex flex-col gap-1">
@@ -26,7 +28,7 @@ export default function ChatLists() {
             <div className="flex flex-col">
               <Typography as="h5">{chat.title}</Typography>
 
-              {chat.lastMessage !== null && (
+              {chat.lastMessage && (
                 <Typography as="label" color="muted">
                   {chat.lastMessage.content}
                 </Typography>

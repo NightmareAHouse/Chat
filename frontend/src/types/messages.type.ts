@@ -1,8 +1,7 @@
 export type MessageRole = "user" | "sender"
 
-export interface Message {
+export interface MessageInterface {
   id: number
-  chatId: number
   content: string
   role: MessageRole
   createdAt: string

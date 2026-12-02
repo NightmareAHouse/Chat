@@ -6,11 +6,19 @@ import {
   ResizablePanelGroup,
 } from "@/components/ui/resizable.tsx"
 import { useBreakpoint } from "@/hooks/useMediaQuerry.ts"
+import { useEffect } from "react"
+import { useChatStore } from "@/store/chat.store.ts"
 
 export default function ChatLayout() {
   const isMobile = useBreakpoint("md", "down")
   const isDesktop = useBreakpoint("lg")
   const isChatOpened = useMatch("/chat/:id")
+
+  const fetchChats = useChatStore((state) => state.fetchChats)
+
+  useEffect(() => {
+    void fetchChats()
+  }, [fetchChats])
 
   if (isMobile) {
     return (
