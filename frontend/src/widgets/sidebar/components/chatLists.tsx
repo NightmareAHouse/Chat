@@ -1,8 +1,8 @@
-import { Avatar, AvatarFallback } from "@/components/ui/avatar.tsx"
 import { Typography } from "@/components/ui/typography"
 import { cn } from "@/lib/utils"
 import { useChatStore } from "@/store/chat.store"
 import { NavLink } from "react-router-dom"
+import { ChatAvatar } from "@/components/chatAvatar.tsx"
 
 export default function ChatLists() {
   const chats = useChatStore((state) => state.chats)
@@ -21,9 +21,7 @@ export default function ChatLists() {
           }
         >
           <div className="flex gap-3">
-            <Avatar className="size-10">
-              <AvatarFallback>Ча</AvatarFallback>
-            </Avatar>
+            <ChatAvatar title={chat.title} />
 
             <div className="flex flex-col">
               <Typography as="h5">{chat.title}</Typography>

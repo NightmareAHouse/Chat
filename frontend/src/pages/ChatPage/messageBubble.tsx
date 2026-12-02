@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui/card"
 import { Typography } from "@/components/ui/typography"
+import { cn } from "cn"
 
 type MessageBubbleProps = {
   text: string
@@ -11,14 +12,25 @@ export default function MessageBubble({
   userMessage = false,
 }: MessageBubbleProps) {
   return (
-    <div className={`flex flex-col gap-1 ${userMessage && "items-end"}`}>
+    <div
+      className={cn(
+        "flex w-full min-w-0 flex-col gap-1",
+        userMessage ? "items-end" : "items-start"
+      )}
+    >
       <Card
-        className={`w-fit max-w-[80%] min-w-0 gap-0 rounded-[16px] px-2 py-1 ${userMessage && "bg-primary"}`}
+        className={cn(
+          "w-fit max-w-[80%] min-w-0 gap-0 rounded-2xl p-2",
+          userMessage && "bg-primary"
+        )}
       >
         <Typography
           as="p"
           color="default"
-          className={`wrap-anywhere whitespace-pre-wrap ${userMessage && "text-white"}`}
+          className={cn(
+            "m-0 wrap-anywhere whitespace-pre-wrap",
+            userMessage && "text-primary-foreground"
+          )}
         >
           {text}
         </Typography>
