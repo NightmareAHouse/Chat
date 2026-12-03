@@ -1,5 +1,5 @@
-import SidebarHeader from "@/widgets/sidebar/components/sidebarHeader.tsx"
-import ChatLists from "@/widgets/sidebar/components/chatLists.tsx"
+import SidebarHeader from "@/widgets/sidebar/components/sidebarHeader"
+import ChatLists from "@/widgets/sidebar/components/chatLists"
 
 export default function Sidebar() {
   return (

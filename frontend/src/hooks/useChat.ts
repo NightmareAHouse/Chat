@@ -1,13 +1,16 @@
 import { useChatStore } from "@/store/chat.store"
-import { useCallback } from "react"
+import { useSessionStore } from "@/store/session.store"
+import { useCallback, useEffect } from "react"
 
 export function useChat(id?: string) {
+  const userId = useSessionStore((state) => state.user?.id)
+
   const chatData = useChatStore((state) =>
     state.chats.find((chat) => chat.id === id)
   )
 
-  const pendingMessage = useChatStore(
-    (state) => state.pendingMessages[Number(id)] ?? null
+  const pendingMessage = useChatStore((state) =>
+    id ? (state.pendingMessages[id] ?? null) : null
   )
 
   const isSending = Boolean(pendingMessage)
@@ -35,7 +38,18 @@ export function useChat(id?: string) {
     [id, setDraftMessageAction]
   )
 
+  const markAsRead = useChatStore((state) => state.markAsRead)
+
+  const lastMessageId = chatData?.lastMessage?.id
+
+  useEffect(() => {
+    if (!id || lastMessageId === undefined) return
+
+    void markAsRead(id)
+  }, [id, lastMessageId, markAsRead])
+
   return {
+    userId,
     chatData,
     pendingMessage,
     isSending,

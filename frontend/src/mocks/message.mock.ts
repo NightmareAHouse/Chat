@@ -1,4 +1,5 @@
 import type { MessageInterface } from "@/types/messages.type"
+import { BOT_USER_ID } from "@/constants/user.constants"
 
 const contents = [
   "Привет! Как дела?",
@@ -20,11 +21,14 @@ const contents = [
 
 const BASE_DATE = new Date("2026-12-01T10:00:00Z").getTime()
 
-export function generateMessages(count: number): MessageInterface[] {
+export function generateMessages(
+  count: number,
+  userId: number
+): MessageInterface[] {
   return Array.from({ length: count }, (_, index) => ({
     id: index + 1,
+    userId: Math.random() > 0.5 ? userId : BOT_USER_ID,
     content: contents[index % contents.length]!,
-    role: index % 3 === 0 ? "user" : "sender",
     createdAt: new Date(BASE_DATE + index * 60_000).toISOString(),
   }))
 }

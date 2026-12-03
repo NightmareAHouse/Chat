@@ -1,10 +1,8 @@
 import { create } from "zustand"
 import type { ChatInterface } from "@/types/chat.type"
 import { chatApi } from "@/services/chat.api"
-import type {
-  MessageInterface,
-  SendMessageResult,
-} from "@/types/messages.type.ts"
+import { useSessionStore } from "@/store/session.store"
+import type { MessageInterface, SendMessageResult } from "@/types/messages.type"
 
 interface ChatStore {
   chats: ChatInterface[]
@@ -14,8 +12,11 @@ interface ChatStore {
   error: string | null
 
   fetchChats: () => Promise<void>
-  sendMessage: (chatId: string, message: string) => Promise<SendMessageResult>
+  createChat: (chatName: string) => Promise<ChatInterface | null>
+  sendMessage: (chatId: string, content: string) => Promise<SendMessageResult>
   setDraftMessage: (chatId: string, content: string) => void
+  receiveMessage: (chatId: string, message: MessageInterface) => void
+  markAsRead: (chatId: string) => Promise<void>
 }
 
 export const useChatStore = create<ChatStore>()((set, get) => ({
@@ -43,10 +44,42 @@ export const useChatStore = create<ChatStore>()((set, get) => ({
     }
   },
 
+  createChat: async (chatName) => {
+    if (get().isLoading) return null
+
+    set({ isLoading: true, error: null })
+
+    try {
+      const newChat = await chatApi.createChat(chatName)
+
+      set((state) => ({
+        chats: [...state.chats, newChat],
+      }))
+
+      return newChat
+    } catch (error) {
+      set({
+        error: error instanceof Error ? error.message : "Unknown error",
+      })
+
+      return null
+    } finally {
+      set({ isLoading: false })
+    }
+  },
+
   sendMessage: async (
     chatId: string,
     content: string
   ): Promise<SendMessageResult> => {
+    const user = useSessionStore.getState().user
+
+    if (!user)
+      return {
+        success: false,
+        error: "Unauthorized",
+      }
+
     const { chats } = get()
     const chat = chats.find((element) => element.id === chatId)
 
@@ -58,17 +91,16 @@ export const useChatStore = create<ChatStore>()((set, get) => ({
 
     const trimmedContent = content.trim()
 
-    if (!trimmedContent) {
+    if (!trimmedContent)
       return {
         success: false,
         error: "Message cannot be empty",
       }
-    }
 
     const pendingMessage: MessageInterface = {
       id: -Date.now(),
       content: trimmedContent,
-      role: "user",
+      userId: user.id,
       createdAt: new Date().toISOString(),
     }
 
@@ -82,26 +114,17 @@ export const useChatStore = create<ChatStore>()((set, get) => ({
     try {
       const newMessage = await chatApi.sendMessage(chatId, {
         content: trimmedContent,
+        userId: user.id,
       })
+
+      get().receiveMessage(chatId, newMessage)
 
       set((state) => {
         const pendingMessages = { ...state.pendingMessages }
 
         delete pendingMessages[chatId]
 
-        return {
-          pendingMessages,
-          chats: state.chats.map((chat) => {
-            if (chat.id !== chatId) return chat
-
-            return {
-              ...chat,
-              messages: [...chat.messages, newMessage],
-              lastMessage: newMessage,
-              updatedAt: newMessage.createdAt,
-            }
-          }),
-        }
+        return { pendingMessages }
       })
 
       return {
@@ -137,5 +160,60 @@ export const useChatStore = create<ChatStore>()((set, get) => ({
 
       return { draftMessages }
     })
+  },
+
+  receiveMessage: (chatId, message) => {
+    set((state) => ({
+      chats: state.chats.map((chat) => {
+        if (
+          chat.id !== chatId ||
+          chat.messages.some((chatMessage) => chatMessage.id === message.id)
+        )
+          return chat
+
+        const isLatest =
+          !chat.lastMessage ||
+          Date.parse(message.createdAt) >=
+            Date.parse(chat.lastMessage.createdAt)
+
+        return {
+          ...chat,
+          messages: [...chat.messages, message],
+          lastMessage: isLatest ? message : chat.lastMessage,
+          updatedAt: isLatest ? message.createdAt : chat.updatedAt,
+        }
+      }),
+    }))
+  },
+
+  markAsRead: async (chatId) => {
+    const chat = get().chats.find((chat) => chat.id === chatId)
+
+    if (
+      !chat ||
+      !chat.lastMessage ||
+      chat.lastReadMessageId >= chat.lastMessage.id
+    )
+      return
+
+    try {
+      const { lastReadMessageId } = await chatApi.markAsRead(chatId)
+
+      set((state) => ({
+        chats: state.chats.map((chat) =>
+          chat.id === chatId
+            ? {
+                ...chat,
+                lastReadMessageId: Math.max(
+                  chat.lastReadMessageId ?? 0,
+                  lastReadMessageId
+                ),
+              }
+            : chat
+        ),
+      }))
+    } catch (error) {
+      console.error("Failed to mark chat as read:", error)
+    }
   },
 }))

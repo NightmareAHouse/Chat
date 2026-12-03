@@ -1,45 +1,38 @@
 import type { ChatInterface } from "@/types/chat.type"
-import { generateMessages } from "@/mocks/message.mock"
+import { generateMessages } from "./message.mock"
 
-export const mockChats: ChatInterface[] = [
-  {
-    id: "1",
-    title: "AI Assistant",
-    isFavorite: true,
-    messages: generateMessages(Math.random() * 150),
-  },
-  {
-    id: "2",
-    title: "Technical Support",
-    isFavorite: false,
-    messages: generateMessages(Math.random() * 150),
-  },
-  {
-    id: "3",
-    title: "Development",
-    isFavorite: true,
-    messages: generateMessages(Math.random() * 150),
-  },
-  {
-    id: "4",
-    title: "General Chat",
-    isFavorite: false,
-    messages: generateMessages(Math.random() * 150),
-  },
-  {
-    id: "5",
-    title: "New Chat",
-    isFavorite: false,
-    messages: [],
-  },
-].map((chat) => {
-  const lastMessage = chat.messages?.at(-1) ?? null
-  const createdAt = "2026-12-01T10:00:00Z"
+const chatTitlesTemp = ["General", "Development", "Support", "Design", "Random"]
 
-  return {
-    ...chat,
-    lastMessage,
-    createdAt,
-    updatedAt: lastMessage?.createdAt ?? createdAt,
+export const generateChats = (userId: number): ChatInterface[] => {
+  const randomChatCount = Math.floor(Math.random() * 3) + 2
+  const chatTitles = []
+
+  for (let index = 0; index <= randomChatCount; index++) {
+    chatTitles.push(
+      chatTitlesTemp[Math.floor(Math.random() * chatTitlesTemp.length)]
+    )
   }
-})
+
+  return chatTitles.map((title) => {
+    const createdAt = new Date().toISOString()
+
+    const messageCount =
+      Math.random() < 0.25 ? 0 : Math.floor(Math.random() * 150) + 1
+
+    const messages = generateMessages(messageCount, userId)
+
+    const lastMessage = messages.at(-1) ?? null
+
+    return {
+      id: crypto.randomUUID(),
+      ownerId: userId,
+      title,
+      isFavorite: false,
+      messages,
+      lastMessage,
+      lastReadMessageId: lastMessage?.id ?? 0,
+      createdAt,
+      updatedAt: lastMessage?.createdAt ?? createdAt,
+    }
+  })
+}

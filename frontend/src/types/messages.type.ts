@@ -1,9 +1,7 @@
-export type MessageRole = "user" | "sender"
-
 export interface MessageInterface {
   id: number
+  userId: number
   content: string
-  role: MessageRole
   createdAt: string
 }
 
@@ -11,4 +9,4 @@ export type SendMessageResult =
   | { success: true; message: MessageInterface }
   | { success: false; error: string }
 
-export type CreateMessageDto = Pick<MessageInterface, "content">
+export type CreateMessageDto = Pick<MessageInterface, "content" | "userId">

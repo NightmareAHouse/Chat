@@ -5,7 +5,7 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable.tsx"
-import { useBreakpoint } from "@/hooks/useMediaQuery.ts"
+import { useBreakpoint } from "@/hooks/useMediaQuery"
 
 export default function ChatLayout() {
   const isMobile = useBreakpoint("md", "down")

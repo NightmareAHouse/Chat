@@ -1,5 +1,5 @@
-import { useChats } from "@/hooks/useChats.ts"
-import ChatListItem from "@/widgets/sidebar/components/chatListItem.tsx"
+import { useChats } from "@/hooks/useChats"
+import ChatListItem from "@/widgets/sidebar/components/chatListItem"
 
 export default function ChatLists() {
   const { sortedChats } = useChats()

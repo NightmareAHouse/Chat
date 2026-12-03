@@ -1,7 +1,11 @@
-import { Card } from "@/components/ui/card"
+import { Bubble, BubbleContent } from "@/components/ui/bubble"
 import { Typography } from "@/components/ui/typography"
-import { cn } from "cn"
 import { memo } from "react"
+import {
+  messageBubbleRowStyle,
+  messageBubbleTextStyle,
+  messageBubbleTimeStyle,
+} from "./messageBubble.style"
 
 type MessageBubbleProps = {
   text: string
@@ -22,36 +26,20 @@ function MessageBubble({
   })
 
   return (
-    <div
-      className={cn(
-        "flex w-full min-w-0 gap-2 direction-reverse",
-        userMessage ? "flex-row-reverse" : "justify-start"
-      )}
-    >
-      <Card
-        className={cn(
-          "w-fit max-w-[80%] min-w-0 gap-0 rounded-2xl p-2",
-          isPending && "bg-primary/40!",
-          userMessage && "bg-primary"
-        )}
-      >
-        <Typography
-          as="p"
-          color="default"
-          className={cn(
-            "m-0 wrap-anywhere whitespace-pre-wrap",
-            userMessage && "text-primary-foreground"
-          )}
-        >
-          {text}
-        </Typography>
-      </Card>
+    <div className={messageBubbleRowStyle({ userMessage })}>
+      <Bubble variant={userMessage ? "default" : "card"} pending={isPending}>
+        <BubbleContent>
+          <Typography as="p" color="inherit" className={messageBubbleTextStyle}>
+            {text}
+          </Typography>
+        </BubbleContent>
+      </Bubble>
 
       <Typography
         as="default"
         color="muted"
         size="sm"
-        className="content-center"
+        className={messageBubbleTimeStyle}
       >
         {timeCreateMessage}
       </Typography>

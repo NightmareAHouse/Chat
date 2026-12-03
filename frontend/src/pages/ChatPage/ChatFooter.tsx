@@ -1,9 +1,9 @@
 import { Button } from "@/components/ui/button"
-import { Textarea } from "@/components/ui/textarea.tsx"
+import { Textarea } from "@/components/ui/textarea"
 import { useState } from "react"
 import { cn } from "@/lib/utils"
 import { CircleAlert, SendHorizontal } from "lucide-react"
-import type { SendMessageResult } from "@/types/messages.type.ts"
+import type { SendMessageResult } from "@/types/messages.type"
 
 type ChatBottomProps = {
   sendMessageHook: (content: string) => Promise<SendMessageResult | undefined>

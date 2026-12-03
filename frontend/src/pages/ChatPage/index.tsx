@@ -1,12 +1,14 @@
 import ChatHeader from "@/pages/ChatPage/ChatHeader.tsx"
 import ChatBody from "@/pages/ChatPage/ChatBody.tsx"
 import ChatFooter from "@/pages/ChatPage/ChatFooter.tsx"
-import { useParams } from "react-router-dom"
+import { Navigate, useParams } from "react-router-dom"
 import { useChat } from "@/hooks/useChat.ts"
 
 export default function ChatPage() {
   const { id } = useParams()
+
   const {
+    userId,
     chatData,
     pendingMessage,
     isSending,
@@ -15,14 +17,17 @@ export default function ChatPage() {
     setDraftMessage,
   } = useChat(id)
 
-  if (!chatData) return null
+  if (userId === undefined) return null
+
+  if (!chatData) return <Navigate to="/" replace />
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
-      <ChatHeader title={chatData.title} />
+      <ChatHeader title={chatData.title} chatId={chatData.id} />
 
       <ChatBody
         id={id}
+        userId={userId}
         messages={chatData.messages}
         pendingMessage={pendingMessage}
       />

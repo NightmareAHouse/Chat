@@ -5,18 +5,17 @@ import { Virtuoso } from "react-virtuoso"
 
 type ChatBodyType = {
   id: string | undefined
+  userId: number
   messages: MessageInterface[]
   pendingMessage: MessageInterface | null
 }
 
-function ChatBody({ id, messages, pendingMessage }: ChatBodyType) {
+function ChatBody({ id, userId, messages, pendingMessage }: ChatBodyType) {
   const displayMessages = useMemo<MessageInterface[]>(() => {
     if (!pendingMessage) return messages
 
     return [...messages, pendingMessage]
   }, [messages, pendingMessage])
-
-  if (displayMessages.length === 0) return null
 
   return (
     <Virtuoso
@@ -40,7 +39,7 @@ function ChatBody({ id, messages, pendingMessage }: ChatBodyType) {
         <div className="px-4 py-1.5">
           <MessageBubble
             text={message.content}
-            userMessage={message.role === "user"}
+            userMessage={message.userId === userId}
             createdAt={message.createdAt}
             isPending={message.id === pendingMessage?.id}
           />
