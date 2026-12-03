@@ -40,6 +40,24 @@ export const chatApi = {
     return response.json()
   },
 
+  async makeFavoriteChat(
+    chatId: string,
+    isFavorite: boolean
+  ): Promise<{ isFavorite: boolean }> {
+    const response = await fetch(`/api/chats/${chatId}/favorite`, {
+      method: "PATCH",
+      headers: {
+        ...getAuthHeaders(),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ isFavorite }),
+    })
+
+    if (!response.ok) throw new Error("Failed to update favorite chat")
+
+    return response.json()
+  },
+
   async sendMessage(
     chatId: string,
     message: CreateMessageDto

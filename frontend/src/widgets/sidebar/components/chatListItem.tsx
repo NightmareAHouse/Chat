@@ -5,6 +5,7 @@ import { cn } from "cn"
 import { ChatAvatar } from "@/components/chatAvatar"
 import { Typography } from "@/components/ui/typography"
 import { useSessionStore } from "@/store/session.store.ts"
+import { Star } from "lucide-react"
 
 interface ChatListItemProps {
   chat: ChatInterface
@@ -18,8 +19,6 @@ function ChatListItem({ chat }: ChatListItemProps) {
       message.id > chat.lastReadMessageId && message.userId !== userId
   ).length
 
-  console.log(unreadCount)
-
   return (
     <NavLink
       to={`/chat/${chat.id}`}
@@ -30,7 +29,11 @@ function ChatListItem({ chat }: ChatListItemProps) {
         )
       }
     >
-      <ChatAvatar title={chat.title} />
+      <div className="flex items-center gap-1">
+        {chat.isFavorite && <Star className="size-6 fill-yellow-500" />}
+
+        <ChatAvatar title={chat.title} />
+      </div>
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <div className="flex justify-between">

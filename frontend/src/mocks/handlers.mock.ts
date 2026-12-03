@@ -144,6 +144,40 @@ export const handlers = [
     return HttpResponse.json(message, { status: 201 })
   }),
 
+  http.patch("/api/chats/:id/favorite", async ({ params, request }) => {
+    const session = getSessionFromRequest(request)
+
+    if (!session)
+      return HttpResponse.json({ message: "Unauthorized" }, { status: 401 })
+
+    const body = (await request.json().catch(() => null)) as {
+      isFavorite?: boolean
+    } | null
+
+    if (typeof body?.isFavorite !== "boolean")
+      return HttpResponse.json(
+        { message: "Invalid favorite value" },
+        { status: 400 }
+      )
+
+    const database = getDatabase()
+
+    const chat = database.chats.find(
+      (chat) => chat.id === params.id && chat.ownerId === session.user.id
+    )
+
+    if (!chat)
+      return HttpResponse.json({ message: "Chat not found" }, { status: 404 })
+
+    chat.isFavorite = body.isFavorite
+
+    saveDatabase(database)
+
+    return HttpResponse.json({
+      isFavorite: chat.isFavorite,
+    })
+  }),
+
   http.get("/api/events", ({ request }) => {
     const session = getSessionFromRequest(request)
 

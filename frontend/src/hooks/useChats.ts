@@ -6,15 +6,16 @@ export function useChats() {
   const isLoading = useChatStore((state) => state.isLoading)
   const error = useChatStore((state) => state.error)
 
-  const sortedChats = useMemo(
-    () =>
-      chats.toSorted(
-        (a, b) =>
-          Date.parse(b.lastMessage?.createdAt ?? b.createdAt) -
-          Date.parse(a.lastMessage?.createdAt ?? a.createdAt)
-      ),
-    [chats]
-  )
+  const sortedChats = useMemo(() => {
+    const sorted = chats.toSorted(
+      (a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt)
+    )
+
+    return {
+      favoriteChat: sorted.filter((chat) => chat.isFavorite),
+      notFavoriteChat: sorted.filter((chat) => !chat.isFavorite),
+    }
+  }, [chats])
 
   return { sortedChats, isLoading, error }
 }

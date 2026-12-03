@@ -15,6 +15,7 @@ export default function ChatPage() {
     sendMessage,
     draftMessage,
     setDraftMessage,
+    updateFavoriteChat,
   } = useChat(id)
 
   if (userId === undefined) return null
@@ -23,7 +24,12 @@ export default function ChatPage() {
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
-      <ChatHeader title={chatData.title} chatId={chatData.id} />
+      <ChatHeader
+        title={chatData.title}
+        chatId={chatData.id}
+        isFavoriteChat={chatData.isFavorite}
+        updateFavoriteChat={updateFavoriteChat}
+      />
 
       <ChatBody
         id={id}

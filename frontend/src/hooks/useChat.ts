@@ -9,6 +9,14 @@ export function useChat(id?: string) {
     state.chats.find((chat) => chat.id === id)
   )
 
+  const makeFavoriteChat = useChatStore((state) => state.makeFavoriteChat)
+
+  const updateFavoriteChat = useCallback(() => {
+    if (!id) return
+
+    makeFavoriteChat(id)
+  }, [id, makeFavoriteChat])
+
   const pendingMessage = useChatStore((state) =>
     id ? (state.pendingMessages[id] ?? null) : null
   )
@@ -51,6 +59,7 @@ export function useChat(id?: string) {
   return {
     userId,
     chatData,
+    updateFavoriteChat,
     pendingMessage,
     isSending,
     sendMessage,

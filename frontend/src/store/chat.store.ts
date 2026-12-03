@@ -13,6 +13,7 @@ interface ChatStore {
 
   fetchChats: () => Promise<void>
   createChat: (chatName: string) => Promise<ChatInterface | null>
+  makeFavoriteChat: (chatId: string) => Promise<void>
   sendMessage: (chatId: string, content: string) => Promise<SendMessageResult>
   setDraftMessage: (chatId: string, content: string) => void
   receiveMessage: (chatId: string, message: MessageInterface) => void
@@ -65,6 +66,27 @@ export const useChatStore = create<ChatStore>()((set, get) => ({
       return null
     } finally {
       set({ isLoading: false })
+    }
+  },
+
+  makeFavoriteChat: async (chatId) => {
+    const chat = get().chats.find((chat) => chat.id === chatId)
+
+    if (!chat) return
+
+    try {
+      const { isFavorite } = await chatApi.makeFavoriteChat(
+        chatId,
+        !chat.isFavorite
+      )
+
+      set((state) => ({
+        chats: state.chats.map((chat) =>
+          chat.id === chatId ? { ...chat, isFavorite } : chat
+        ),
+      }))
+    } catch (error) {
+      console.error("Failed to update favorite chat:", error)
     }
   },
 
