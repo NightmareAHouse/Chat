@@ -1,4 +1,4 @@
-import type { MessageCreatedEvent } from "@/types/event.type.ts"
+import type { MessageCreatedEvent } from "@/types/event.type"
 
 type EventListener = (event: MessageCreatedEvent) => void
 

@@ -1,8 +1,8 @@
-import ChatHeader from "@/pages/ChatPage/ChatHeader.tsx"
-import ChatBody from "@/pages/ChatPage/ChatBody.tsx"
-import ChatFooter from "@/pages/ChatPage/ChatFooter.tsx"
+import ChatHeader from "@/pages/ChatPage/ChatHeader"
+import ChatBody from "@/pages/ChatPage/ChatBody"
+import ChatFooter from "@/pages/ChatPage/ChatFooter"
 import { Navigate, useParams } from "react-router-dom"
-import { useChat } from "@/hooks/useChat.ts"
+import { useChat } from "@/hooks/useChat"
 
 export default function ChatPage() {
   const { id } = useParams()
@@ -33,13 +33,14 @@ export default function ChatPage() {
 
       <ChatBody
         id={id}
+        key={`body-${chatData.id}`}
         userId={userId}
         messages={chatData.messages}
         pendingMessage={pendingMessage}
       />
 
       <ChatFooter
-        key={chatData.id}
+        key={`footer-${chatData.id}`}
         sendMessageHook={sendMessage}
         draftMessage={draftMessage}
         setDraftMessage={setDraftMessage}

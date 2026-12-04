@@ -1,13 +1,13 @@
-import { http, HttpResponse, delay } from "msw"
+import { http, HttpResponse } from "msw"
 import { getDatabase, saveDatabase } from "@/mocks/db/database.mock"
 import {
   createSession,
   getSessionFromRequest,
 } from "@/mocks/services/sessions/session.service"
 import type { MessageInterface } from "@/types/messages.type"
-import { publish, subscribe } from "@/mocks/services/events/events.service.ts"
-import { BOT_USER_ID } from "@/constants/user.constants.ts"
-import type { ChatInterface, CreateChatDto } from "@/types/chat.type.ts"
+import { publish, subscribe } from "@/mocks/services/events/events.service"
+import { BOT_USER_ID } from "@/constants/user.constants"
+import type { ChatInterface, CreateChatDto } from "@/types/chat.type"
 
 const encoder = new TextEncoder()
 
@@ -34,8 +34,6 @@ export const handlers = [
       return HttpResponse.json({ message: "Unauthorized" }, { status: 401 })
 
     const database = getDatabase()
-
-    await delay(500)
 
     const chats = database.chats.filter(
       (chat) => chat.ownerId === session.user.id
@@ -130,8 +128,6 @@ export const handlers = [
     chat.messages.push(message)
     chat.lastMessage = message
     chat.updatedAt = message.createdAt
-
-    await delay(5000)
 
     saveDatabase(database)
 

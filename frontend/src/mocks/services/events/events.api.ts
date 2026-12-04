@@ -1,10 +1,58 @@
 import type { MessageCreatedEvent } from "@/types/event.type"
 
+const wait = (ms: number, signal: AbortSignal): Promise<void> =>
+  new Promise((resolve) => {
+    if (signal.aborted) {
+      resolve()
+      return
+    }
+
+    const finish = () => {
+      clearTimeout(timer)
+      signal.removeEventListener("abort", finish)
+      resolve()
+    }
+
+    const timer = setTimeout(finish, ms)
+
+    signal.addEventListener("abort", finish, { once: true })
+  })
+
 export const eventsApi = {
+  async connectWithRetry(
+    token: string,
+    onEvent: (event: MessageCreatedEvent) => void,
+    signal: AbortSignal,
+    onReconnect?: () => Promise<void>
+  ): Promise<void> {
+    let isConnected = false
+
+    while (!signal.aborted) {
+      try {
+        await this.connect(token, onEvent, signal, async () => {
+          if (isConnected) {
+            await onReconnect?.()
+          }
+
+          isConnected = true
+        })
+      } catch (error) {
+        if (signal.aborted) break
+
+        console.error("SSE connection error:", error)
+      }
+
+      if (!signal.aborted) {
+        await wait(3000, signal)
+      }
+    }
+  },
+
   async connect(
     token: string,
     onEvent: (event: MessageCreatedEvent) => void,
-    signal: AbortSignal
+    signal: AbortSignal,
+    onConnected?: () => Promise<void>
   ): Promise<void> {
     const response = await fetch("/api/events", {
       headers: {
@@ -24,6 +72,8 @@ export const eventsApi = {
     let buffer = ""
 
     try {
+      await onConnected?.()
+
       while (true) {
         const { done, value } = await reader.read()
 

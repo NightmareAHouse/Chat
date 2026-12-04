@@ -1,9 +1,9 @@
 import { eventsApi } from "@/mocks/services/events/events.api"
 import { BOT_USER_ID } from "@/constants/user.constants"
 import type { MessageCreatedEvent } from "@/types/event.type"
-import { chatApi } from "@/services/chat.api.ts"
-import { useChatStore } from "@/store/chat.store.ts"
-import { useBotStore } from "@/store/bot.store.ts"
+import { chatApi } from "@/services/chat.api"
+import { useChatStore } from "@/store/chat.store"
+import { useBotStore } from "@/store/bot.store"
 
 type BotTimer = {
   timer: ReturnType<typeof setInterval>
@@ -94,14 +94,16 @@ const sendBotMessage = async (chatId: string): Promise<void> => {
   }
 }
 
-const handleEvent = async (event: MessageCreatedEvent) => {
+const handleEvent = async (event: MessageCreatedEvent, signal: AbortSignal) => {
+  if (signal.aborted) return
   if (event.type !== "message.created") return
-
   if (event.message.userId === BOT_USER_ID) return
 
   const delay = Math.floor(Math.random() * 1000) + 1000
 
   await new Promise<void>((resolve) => setTimeout(resolve, delay))
+
+  if (signal.aborted) return
 
   await sendBotMessage(event.chatId)
 }
@@ -125,7 +127,15 @@ export const botService = {
     try {
       syncTimers()
 
-      await eventsApi.connect(token, handleEvent, signal)
+      await eventsApi.connectWithRetry(
+        token,
+        (event) => {
+          if (!signal.aborted) {
+            void handleEvent(event, signal)
+          }
+        },
+        signal
+      )
     } finally {
       unsubscribeBot()
       unsubscribeChat()

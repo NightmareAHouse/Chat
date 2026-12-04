@@ -1,16 +1,15 @@
 import { Typography } from "@/components/ui/typography"
-import { PlusIcon } from "lucide-react"
+import { CircleAlert, PlusIcon } from "lucide-react"
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogHeader,
   DialogTrigger,
-} from "@/components/ui/dialog.tsx"
-import { Input } from "@/components/ui/input.tsx"
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { useChatStore } from "@/store/chat.store.ts"
+import { useChatStore } from "@/store/chat.store"
 
 export default function SidebarHeader() {
   const [chatName, setChatName] = useState("")
@@ -18,6 +17,7 @@ export default function SidebarHeader() {
 
   const createChat = useChatStore((state) => state.createChat)
   const isLoading = useChatStore((state) => state.isLoading)
+  const error = useChatStore((state) => state.error)
 
   const handleCreateChat = async () => {
     const newChat = await createChat(chatName.trim())
@@ -65,17 +65,23 @@ export default function SidebarHeader() {
             />
           </div>
 
-          <DialogClose
-            render={
-              <Button
-                className="cursor-pointer"
-                disabled={!chatName.trim() || isLoading}
-                onClick={handleCreateChat}
-              >
-                {isLoading ? "Creating..." : "Create a new chat!"}
-              </Button>
-            }
-          />
+          {error && (
+            <div
+              role="alert"
+              className="flex items-center gap-2 text-sm text-destructive"
+            >
+              <CircleAlert className="size-4 shrink-0" />
+              {error}
+            </div>
+          )}
+
+          <Button
+            className="cursor-pointer"
+            disabled={!chatName.trim() || isLoading}
+            onClick={handleCreateChat}
+          >
+            {isLoading ? "Creating..." : "Create a new chat!"}
+          </Button>
         </DialogContent>
       </Dialog>
     </div>

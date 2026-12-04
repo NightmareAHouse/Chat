@@ -4,7 +4,7 @@ import { NavLink } from "react-router-dom"
 import { cn } from "cn"
 import { ChatAvatar } from "@/components/chatAvatar"
 import { Typography } from "@/components/ui/typography"
-import { useSessionStore } from "@/store/session.store.ts"
+import { useSessionStore } from "@/store/session.store"
 import { Star } from "lucide-react"
 
 interface ChatListItemProps {

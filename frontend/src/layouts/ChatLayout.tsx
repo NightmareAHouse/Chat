@@ -4,7 +4,7 @@ import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
-} from "@/components/ui/resizable.tsx"
+} from "@/components/ui/resizable"
 import { useBreakpoint } from "@/hooks/useMediaQuery"
 
 export default function ChatLayout() {
