@@ -1,4 +1,4 @@
-import { http, HttpResponse } from "msw"
+import { delay, http, HttpResponse } from "msw"
 import { getDatabase, saveDatabase } from "@/mocks/db/database.mock"
 import {
   createSession,
@@ -11,8 +11,12 @@ import { addMessage } from "@/mocks/services/message/message.service"
 
 const encoder = new TextEncoder()
 
+const networkDelay = () => delay(300 + Math.random() * 700)
+
 export const handlers = [
-  http.get("/api/sessions", ({ request }) => {
+  http.get("/api/sessions", async ({ request }) => {
+    await networkDelay()
+
     const session = getSessionFromRequest(request)
 
     if (!session) return unauthorized()
@@ -20,13 +24,17 @@ export const handlers = [
     return HttpResponse.json(session, { status: 200 })
   }),
 
-  http.post("/api/sessions", () => {
+  http.post("/api/sessions", async () => {
+    await networkDelay()
+
     const session = createSession()
 
     return HttpResponse.json(session, { status: 201 })
   }),
 
   http.get("/api/chats", async ({ request }) => {
+    await networkDelay()
+
     const session = getSessionFromRequest(request)
 
     if (!session) return unauthorized()
@@ -41,6 +49,8 @@ export const handlers = [
   }),
 
   http.post("/api/chats", async ({ request }) => {
+    await networkDelay()
+
     const session = getSessionFromRequest(request)
 
     if (!session) return unauthorized()
@@ -77,6 +87,8 @@ export const handlers = [
   }),
 
   http.post("/api/chats/:id/messages", async ({ params, request }) => {
+    await networkDelay()
+
     const session = getSessionFromRequest(request)
 
     if (!session) return unauthorized()
@@ -103,6 +115,8 @@ export const handlers = [
   }),
 
   http.patch("/api/chats/:id/favorite", async ({ params, request }) => {
+    await networkDelay()
+
     const session = getSessionFromRequest(request)
 
     if (!session) return unauthorized()
@@ -162,7 +176,9 @@ export const handlers = [
     })
   }),
 
-  http.patch("/api/chats/:id/read", ({ params, request }) => {
+  http.patch("/api/chats/:id/read", async ({ params, request }) => {
+    await networkDelay()
+
     const session = getSessionFromRequest(request)
 
     if (!session) return unauthorized()
