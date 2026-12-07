@@ -27,17 +27,13 @@ npm run build
 npm run preview
 ```
 
-`npm run build` проверяет типы и собирает проект в папку `dist`.
-`npm run preview` запускает собранную версию локально на
-http://localhost:4173.
-
 **Тесты и проверки:**
 
 ```sh
-npm run test       
-npm run test:run   
-npm run lint         
-npm run format:check  
+npm run test
+npm run test:run
+npm run lint
+npm run format:check
 ```
 
 Чтобы production-сборка работала:
