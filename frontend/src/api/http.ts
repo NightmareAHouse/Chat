@@ -1,7 +1,7 @@
 import { ApiError } from "./errors"
 import type { ApiErrorBody } from "@/types/api.type"
 
-export const API_URL = "/api"
+export const API_URL = import.meta.env.VITE_API_URL
 
 let authToken: string | null = null
 

@@ -1,5 +1,5 @@
-import { API_URL } from "@/api/http"
 import type { MessageCreatedEvent } from "@/types/event.type"
+import { API_URL } from "@/api/http.ts"
 
 const wait = (ms: number, signal: AbortSignal): Promise<void> =>
   new Promise((resolve) => {
