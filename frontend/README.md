@@ -1,153 +1,115 @@
-# React + TypeScript + Vite
+# Чат на React + Vite
 
-## Tailwind CSS and shadcn/ui
+Приложение-чат, в котором пользователь может создавать чаты и переписываться в
+них с ботом.
 
-Tailwind CSS v4 is connected through the Vite plugin. The global stylesheet
-contains the shadcn theme, animation utilities, and a class-based dark
-variant. Add `dark` to the `<html>` element to enable the dark theme.
+При первом запуске генерируется от 3 до 5 чатов, в каждом от 0 до 150 сообщений.
+На каждое сообщение пользователя бот отвечает через 1–2 секунды. Кроме того, в
+настройках чата (меню «⋮» в шапке) можно включить автоматические сообщения бота
+с заданным интервалом.
 
-Add components from the frontend directory:
+## Как запустить
 
-```sh
-npx shadcn@latest add card
-```
+Нужен Node.js `^20.19.0` или `>=22.12.0`.
 
-Generated components live in `src/components/ui`. Import them through the `@/`
-alias, for example `@/components/ui/button`. Shared class helpers are available
-from `@/lib/utils`. Button variants are exported from
-`@/components/ui/button-variants` to keep component modules compatible with
-Fast Refresh.
-
-The Vite demo is isolated under `.vite-starter`. Replace that demo wrapper when
-building application screens so its legacy styles do not affect new components.
+**Разработка:**
 
 ```sh
+cd frontend
+npm ci
 npm run dev
-npm run lint
+```
+
+**Production-сборка:**
+
+```sh
+cd frontend
+npm ci
 npm run build
+npm run preview
 ```
 
-## Formatting
+`npm run build` проверяет типы и собирает проект в папку `frontend/dist`.
+`npm run preview` запускает собранную версию локально на
+http://localhost:4173.
 
-Run `npm run format` to format project files, or `npm run format:check` to check
-formatting without changing files. Prettier uses double quotes, no semicolons,
-and LF line endings.
+Чтобы production-сборка работала:
 
-The Tailwind plugin sorts classes in JSX and `cn()` / `cva()` calls, using
-`src/index.css` as the Tailwind stylesheet so custom theme utilities are included.
+- в `frontend/.env.production` должно быть `VITE_ENABLE_MOCK=true`. Без этого
+  моки не включаются, и приложение ждёт реальный backend на `/api`;
+- при размещении на хостинге содержимое `frontend/dist` публикуется как
+  статический сайт. Хостинг должен отдавать `index.html` на любой путь, иначе
+  при обновлении страницы `/chat/:id` будет 404;
+- сайт должен открываться по HTTPS (или на `localhost`): Service Worker, на
+  котором работает MSW, в других случаях не запускается;
+- если сайт размещается не в корне домена (например,
+  `username.github.io/Testtask-Chat/`), нужно задать `base` в
+  `vite.config.ts`.
 
-## Typography
+### Mock backend
 
-Import `Typography` from `@/components/ui/typography`. Its `as` prop selects the
-HTML element: `default` (the default) and `p` render a paragraph; `h1`–`h6`,
-`span`, `label`, `small`, and `blockquote` render their corresponding elements;
-`inline` renders a `span`. Headings use Raleway; other variants use Manrope.
+Реального backend в проекте нет, его заменяет mock backend на
+[MSW](https://mswjs.io/). Он включается переменной `VITE_ENABLE_MOCK=true` в
+файлах `frontend/.env.development` (режим разработки) и
+`frontend/.env.production` (production-сборка). Когда появится реальный
+backend, достаточно поставить `false`. Mock backend:
 
-The independent `size` prop accepts `default`, `xs`, `sm`, `base`, `lg`, `xl`,
-`2xl`, `3xl`, `4xl`, `5xl`, `6xl`, `7xl`, `8xl`, and `9xl`. Its default value,
-`default`, preserves the size defined by `as`; other values apply the matching
-Tailwind `text-*` size without changing the HTML element or font family.
+- перехватывает API-запросы и отвечает на них так, как отвечал бы настоящий
+  сервер, с задержкой 300–1000 мс;
+- хранит пользователей, чаты и сообщения в `localStorage`;
+- запускает бота и отправляет новые сообщения через SSE.
 
-The `color` prop accepts `default` (the default, `text-foreground`), `muted`,
-`primary`, `secondary`, `accent`, `destructive`, `inverse`
-(`text-primary-foreground`), and `inherit`. Semantic colors follow the theme.
+Чтобы начать с чистыми данными, удалите в `localStorage` ключи `mock:database`
+и `chat:*`.
 
-Use `bold` to override the font weight: `extralight`, `light`, `normal`, `medium`,
-`semibold`, `bold`, or `extrabold` correspond to weights 200 through 800.
-Without an override, `h1`–`h4` use `semibold`, `h5`–`h6` and `label` use `medium`,
-and other variants use `normal`.
+## Используемые библиотеки
 
-Native props and `ref` are typed for the selected element, including `htmlFor`
-on labels. Use `className` to override styles, including an explicit `size`.
+- **shadcn/ui** — набор UI-компонентов, которые копируются прямо в проект
+  (`src/components/ui`). Их можно быстро менять под свой дизайн, а доступность
+  (клавиатура, ARIA) уже заложена.
+- **Tailwind CSS v4** — utility-first CSS-фреймворк: стили пишутся классами
+  прямо в разметке, без отдельных CSS-файлов, что сильно ускоряет вёрстку.
+- **React Router** — маршрутизация. `/chat` — layout с сайдбаром, `/chat/:id` —
+  выбранный чат, который выводится внутри layout через `<Outlet />`. Активный
+  чат в сайдбаре подсвечивается через `NavLink`.
+- **Zustand** — store для чатов, сообщений, сессии и настроек бота. Выбран,
+  потому что данных немного и Redux здесь был бы избыточен: Zustand не требует
+  провайдеров и шаблонного кода, компоненты подписываются только на нужные им
+  данные, а store доступен и вне React (например, из SSE-сервиса).
+- **MSW** — mock backend, перехватывает запросы к серверу через Service
+  Worker. Почему выбран он, описано в «Принятых решениях».
+- **react-virtuoso** — виртуальный скролл: в чате может быть много сообщений,
+  а рендерятся только видимые.
 
-```tsx
-import { Typography } from "@/components/ui/typography"
+## Принятые решения
 
-function TypographyExamples() {
-  return (
-    <>
-      <Typography as="h1" size="3xl">
-        Your conversations
-      </Typography>
-      <Typography color="muted" bold="light">
-        Select a conversation to get started.
-      </Typography>
-      <Typography as="label" htmlFor="message" bold="semibold">
-        Message
-      </Typography>
-    </>
-  )
-}
-```
+**Mock backend на MSW вместо `setTimeout`.** ТЗ допускает имитировать сервер
+через `setTimeout`, но тогда имитация оказалась бы внутри store, и при переходе
+на реальный backend его пришлось бы переписывать. MSW перехватывает запросы на
+уровне сети, поэтому приложение с первого дня работает как с настоящим
+сервером: делает обычные `fetch`-запросы с токеном, получает HTTP-статусы и
+ошибки в едином формате, слушает SSE.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Отдельный слой API.** Все запросы к серверу лежат в `src/api`. Компоненты
+работают только с хуками и store и не знают, откуда берутся данные. Ошибки
+сервера приводятся к одному формату (`ApiError`) и показываются пользователю.
 
-Currently, two official plugins are available:
+**API-запросы + SSE (Server-Sent Events).** Действия пользователя (загрузка
+чатов, отправка сообщения, создание чата) идут обычными запросами. Входящие
+сообщения, например от бота, сервер сам присылает по SSE. Выбран SSE, а не
+WebSocket, потому что данные идут только в одну сторону — от сервера к
+клиенту — и это только новые сообщения. Не нужно отслеживать статусы «в сети»,
+«печатает» и т. п., для которых понадобилась бы двусторонняя связь. При обрыве
+соединение восстанавливается автоматически.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**Оптимистичный интерфейс.** Отправленное сообщение сразу появляется в чате и
+отмечается как отправляемое, пока сервер не подтвердит его. Если отправка не
+удалась, текст возвращается в поле ввода и показывается ошибка.
 
-## React Compiler
+## Что не успел сделать
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from "eslint-plugin-react-x"
-import reactDom from "eslint-plugin-react-dom"
-
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs["recommended-typescript"],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+- **Backend-задачи** — не выполнены.
+- **Общение с другими пользователями** — сейчас переписываться можно только с
+  ботом. Для этого нужны аккаунты и полноценная авторизация.
+- **Пагинация сообщений** — сейчас все сообщения загружаются вместе со списком
+  чатов.
