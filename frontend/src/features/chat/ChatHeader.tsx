@@ -22,7 +22,7 @@ export default function ChatHeader({
   return (
     <div className="flex w-full min-w-0 shrink-0 items-center justify-between px-6 py-3 sm:px-4">
       <div className="flex items-center gap-3">
-        <Link to="/chat" className="md:hidden">
+        <Link to="/chat" className="md:hidden" aria-label="Back to chat">
           <ArrowLeft />
         </Link>
 
@@ -38,6 +38,8 @@ export default function ChatHeader({
           className="cursor-pointer"
           variant="ghost"
           onClick={onToggleFavorite}
+          aria-label={isFavorite ? "Remove from favorite" : "Add to favorite"}
+          aria-pressed={isFavorite}
         >
           <Star className={cn("size-5", isFavorite && "fill-yellow-500")} />
         </Button>

@@ -37,7 +37,7 @@ function ChatListItem({ chat }: ChatListItemProps) {
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <div className="flex justify-between">
-          <Typography as="h5" className="text-nowrap">
+          <Typography as="h2" className="text-nowrap">
             {chat.title}
           </Typography>
 

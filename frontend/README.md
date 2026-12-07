@@ -15,7 +15,6 @@
 **Разработка:**
 
 ```sh
-cd frontend
 npm ci
 npm run dev
 ```
@@ -23,7 +22,6 @@ npm run dev
 **Production-сборка:**
 
 ```sh
-cd frontend
 npm ci
 npm run build
 npm run preview

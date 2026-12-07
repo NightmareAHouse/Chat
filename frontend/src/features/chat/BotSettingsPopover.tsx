@@ -25,13 +25,13 @@ export default function BotSettingsPopover({
 
   return (
     <Popover>
-      <PopoverTrigger>
+      <PopoverTrigger aria-label="Bot settings">
         <EllipsisVertical className="size-6 cursor-pointer rounded-full hover:bg-muted" />
       </PopoverTrigger>
 
       <PopoverContent className="w-75" align="end">
         <div className="flex flex-col gap-4">
-          <Typography as="h5">Bot settings</Typography>
+          <Typography as="h3">Bot settings</Typography>
 
           <div className="flex items-center gap-2">
             <Checkbox
