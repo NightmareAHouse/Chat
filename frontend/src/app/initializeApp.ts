@@ -29,5 +29,11 @@ export async function initializeApp(): Promise<void> {
 
   if (chatError) throw new Error(chatError)
 
+  if (import.meta.env.VITE_ENABLE_MOCK === "true") {
+    const { startMessageBot } =
+      await import("@/mocks/services/message/bot.service")
+    startMessageBot(user.id)
+  }
+
   connectionService.start(token)
 }

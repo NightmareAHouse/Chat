@@ -10,7 +10,6 @@ export interface ChatInterface {
   lastReadMessageId: number
   createdAt: string
   updatedAt: string
-  avatar?: string
 }
 
 export type CreateChatDto = Pick<ChatInterface, "title">

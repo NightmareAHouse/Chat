@@ -1,11 +1,11 @@
 import { Outlet, useMatch } from "react-router-dom"
-import Sidebar from "@/widgets/sidebar"
+import Sidebar from "@/features/sidebar"
 import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable"
-import { useBreakpoint } from "@/hooks/useMediaQuery"
+import { useBreakpoint } from "@/hooks/useBreakpoint"
 
 export default function ChatLayout() {
   const isMobile = useBreakpoint("md", "down")

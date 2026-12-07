@@ -1,8 +1,15 @@
 import { create } from "zustand"
 import type { ChatInterface } from "@/types/chat.type"
-import { chatApi } from "@/services/chat.api"
+import { chatApi } from "@/api/chat.api"
 import { useSessionStore } from "@/store/session.store"
 import type { MessageInterface, SendMessageResult } from "@/types/messages.type"
+import { getErrorMessage } from "@/api/errors"
+
+const removeKey = <T>(record: Partial<Record<string, T>>, key: string) => {
+  const copy = { ...record }
+  delete copy[key]
+  return copy
+}
 
 interface ChatStore {
   chats: ChatInterface[]
@@ -10,10 +17,13 @@ interface ChatStore {
   draftMessages: Partial<Record<string, string>>
   isLoading: boolean
   error: string | null
+  isCreating: boolean
+  createError: string | null
 
   fetchChats: () => Promise<void>
   createChat: (chatName: string) => Promise<ChatInterface | null>
-  makeFavoriteChat: (chatId: string) => Promise<void>
+  resetCreateError: () => void
+  toggleFavorite: (chatId: string) => Promise<void>
   sendMessage: (chatId: string, content: string) => Promise<SendMessageResult>
   setDraftMessage: (chatId: string, content: string) => void
   receiveMessage: (chatId: string, message: MessageInterface) => void
@@ -26,6 +36,8 @@ export const useChatStore = create<ChatStore>()((set, get) => ({
   draftMessages: {},
   isLoading: false,
   error: null,
+  isCreating: false,
+  createError: null,
 
   fetchChats: async () => {
     if (get().isLoading) return
@@ -38,7 +50,7 @@ export const useChatStore = create<ChatStore>()((set, get) => ({
       set({ chats })
     } catch (error) {
       set({
-        error: error instanceof Error ? error.message : "Unknown error",
+        error: getErrorMessage(error, "Failed to load chats"),
       })
     } finally {
       set({ isLoading: false })
@@ -46,9 +58,9 @@ export const useChatStore = create<ChatStore>()((set, get) => ({
   },
 
   createChat: async (chatName) => {
-    if (get().isLoading) return null
+    if (get().isCreating) return null
 
-    set({ isLoading: true, error: null })
+    set({ isCreating: true, createError: null })
 
     try {
       const newChat = await chatApi.createChat(chatName)
@@ -60,40 +72,41 @@ export const useChatStore = create<ChatStore>()((set, get) => ({
       return newChat
     } catch (error) {
       set({
-        error: error instanceof Error ? error.message : "Unknown error",
+        createError: getErrorMessage(error, "Failed to create chat"),
       })
 
       return null
     } finally {
-      set({ isLoading: false })
+      set({ isCreating: false })
     }
   },
 
-  makeFavoriteChat: async (chatId) => {
-    const chat = get().chats.find((chat) => chat.id === chatId)
+  resetCreateError: () => set({ createError: null }),
 
+  toggleFavorite: async (chatId) => {
+    const chat = get().chats.find((chat) => chat.id === chatId)
     if (!chat) return
 
-    try {
-      const { isFavorite } = await chatApi.makeFavoriteChat(
-        chatId,
-        !chat.isFavorite
-      )
-
+    const updateFavorite = (isFavorite: boolean) =>
       set((state) => ({
-        chats: state.chats.map((chat) =>
-          chat.id === chatId ? { ...chat, isFavorite } : chat
+        chats: state.chats.map((item) =>
+          item.id === chatId ? { ...item, isFavorite } : item
         ),
       }))
+
+    const wasFavorite = chat.isFavorite
+
+    updateFavorite(!wasFavorite)
+
+    try {
+      await chatApi.setFavorite(chatId, !wasFavorite)
     } catch (error) {
+      updateFavorite(wasFavorite)
       console.error("Failed to update favorite chat:", error)
     }
   },
 
-  sendMessage: async (
-    chatId: string,
-    content: string
-  ): Promise<SendMessageResult> => {
+  sendMessage: async (chatId, content) => {
     const user = useSessionStore.getState().user
 
     if (!user)
@@ -103,7 +116,7 @@ export const useChatStore = create<ChatStore>()((set, get) => ({
       }
 
     const { chats } = get()
-    const chat = chats.find((element) => element.id === chatId)
+    const chat = chats.find((chat) => chat.id === chatId)
 
     if (!chat)
       return {
@@ -134,78 +147,64 @@ export const useChatStore = create<ChatStore>()((set, get) => ({
     }))
 
     try {
-      const newMessage = await chatApi.sendMessage(chatId, {
-        content: trimmedContent,
-        userId: user.id,
-      })
+      const newMessage = await chatApi.sendMessage(chatId, trimmedContent)
 
       get().receiveMessage(chatId, newMessage)
 
-      set((state) => {
-        const pendingMessages = { ...state.pendingMessages }
-
-        delete pendingMessages[chatId]
-
-        return { pendingMessages }
-      })
-
-      return {
-        success: true,
-        message: newMessage,
-      }
+      return { success: true, message: newMessage }
     } catch (error) {
-      set((state) => {
-        const pendingMessages = { ...state.pendingMessages }
-
-        delete pendingMessages[chatId]
-
-        return { pendingMessages }
-      })
+      set((state) => ({
+        pendingMessages: removeKey(state.pendingMessages, chatId),
+      }))
 
       return {
         success: false,
-        error:
-          error instanceof Error ? error.message : "Failed to send message",
+        error: getErrorMessage(error, "Failed to send message"),
       }
     }
   },
 
-  setDraftMessage: (chatId, content) => {
-    set((state) => {
-      const draftMessages = { ...state.draftMessages }
-
-      if (content === "") {
-        delete draftMessages[chatId]
-      } else {
-        draftMessages[chatId] = content
-      }
-
-      return { draftMessages }
-    })
-  },
+  setDraftMessage: (chatId, content) =>
+    set((state) => ({
+      draftMessages: content
+        ? { ...state.draftMessages, [chatId]: content }
+        : removeKey(state.draftMessages, chatId),
+    })),
 
   receiveMessage: (chatId, message) => {
-    set((state) => ({
-      chats: state.chats.map((chat) => {
-        if (
-          chat.id !== chatId ||
-          chat.messages.some((chatMessage) => chatMessage.id === message.id)
-        )
-          return chat
+    const userId = useSessionStore.getState().user?.id
 
-        const isLatest =
-          !chat.lastMessage ||
-          Date.parse(message.createdAt) >=
-            Date.parse(chat.lastMessage.createdAt)
+    set((state) => {
+      const pending = state.pendingMessages[chatId]
+      const isOwnPendingConfirmed = pending && message.userId === userId
 
-        return {
-          ...chat,
-          messages: [...chat.messages, message],
-          lastMessage: isLatest ? message : chat.lastMessage,
-          updatedAt: isLatest ? message.createdAt : chat.updatedAt,
-        }
-      }),
-    }))
+      const pendingMessages = isOwnPendingConfirmed
+        ? removeKey(state.pendingMessages, chatId)
+        : state.pendingMessages
+
+      return {
+        pendingMessages,
+        chats: state.chats.map((chat) => {
+          if (
+            chat.id !== chatId ||
+            chat.messages.some((chatMessage) => chatMessage.id === message.id)
+          )
+            return chat
+
+          const isLatest =
+            !chat.lastMessage ||
+            Date.parse(message.createdAt) >=
+              Date.parse(chat.lastMessage.createdAt)
+
+          return {
+            ...chat,
+            messages: [...chat.messages, message],
+            lastMessage: isLatest ? message : chat.lastMessage,
+            updatedAt: isLatest ? message.createdAt : chat.updatedAt,
+          }
+        }),
+      }
+    })
   },
 
   markAsRead: async (chatId) => {
@@ -226,10 +225,7 @@ export const useChatStore = create<ChatStore>()((set, get) => ({
           chat.id === chatId
             ? {
                 ...chat,
-                lastReadMessageId: Math.max(
-                  chat.lastReadMessageId ?? 0,
-                  lastReadMessageId
-                ),
+                lastReadMessageId,
               }
             : chat
         ),

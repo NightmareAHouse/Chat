@@ -3,11 +3,11 @@ import { getDatabase, saveDatabase } from "@/mocks/db/database.mock"
 import {
   createSession,
   getSessionFromRequest,
-} from "@/mocks/services/sessions/session.service"
-import type { MessageInterface } from "@/types/messages.type"
-import { publish, subscribe } from "@/mocks/services/events/events.service"
-import { BOT_USER_ID } from "@/constants/user.constants"
+} from "@/mocks/services/session.service"
+import { subscribe } from "@/mocks/services/events.service"
 import type { ChatInterface, CreateChatDto } from "@/types/chat.type"
+import { errorResponse, notFound, unauthorized } from "@/mocks/utils"
+import { addMessage } from "@/mocks/services/message/message.service"
 
 const encoder = new TextEncoder()
 
@@ -15,8 +15,7 @@ export const handlers = [
   http.get("/api/sessions", ({ request }) => {
     const session = getSessionFromRequest(request)
 
-    if (!session)
-      return HttpResponse.json({ message: "Unauthorized" }, { status: 401 })
+    if (!session) return unauthorized()
 
     return HttpResponse.json(session, { status: 200 })
   }),
@@ -30,8 +29,7 @@ export const handlers = [
   http.get("/api/chats", async ({ request }) => {
     const session = getSessionFromRequest(request)
 
-    if (!session)
-      return HttpResponse.json({ message: "Unauthorized" }, { status: 401 })
+    if (!session) return unauthorized()
 
     const database = getDatabase()
 
@@ -45,8 +43,7 @@ export const handlers = [
   http.post("/api/chats", async ({ request }) => {
     const session = getSessionFromRequest(request)
 
-    if (!session)
-      return HttpResponse.json({ message: "Unauthorized" }, { status: 401 })
+    if (!session) return unauthorized()
 
     const body = (await request
       .json()
@@ -55,10 +52,7 @@ export const handlers = [
     const title = typeof body?.title === "string" ? body.title.trim() : ""
 
     if (!title)
-      return HttpResponse.json(
-        { message: "Chat name is required" },
-        { status: 400 }
-      )
+      return errorResponse(400, "BAD_REQUEST", "Chat name is required")
 
     const database = getDatabase()
     const date = new Date().toISOString()
@@ -85,57 +79,25 @@ export const handlers = [
   http.post("/api/chats/:id/messages", async ({ params, request }) => {
     const session = getSessionFromRequest(request)
 
-    if (!session)
-      return HttpResponse.json({ message: "Unauthorized" }, { status: 401 })
+    if (!session) return unauthorized()
 
     const body = (await request.json().catch(() => null)) as {
       content?: string
-      userId?: number
     } | null
-
-    const userId = body?.userId
 
     const content = typeof body?.content === "string" ? body.content.trim() : ""
 
     if (!content)
-      return HttpResponse.json(
-        { message: "Message cannot be empty" },
-        { status: 400 }
-      )
+      return errorResponse(400, "VALIDATION_ERROR", "Message cannot be empty")
 
-    if (typeof userId !== "number")
-      return HttpResponse.json({ message: "Invalid user ID" }, { status: 400 })
-
-    if (userId !== session.user.id && userId !== BOT_USER_ID)
-      return HttpResponse.json({ message: "Forbidden" }, { status: 403 })
-
-    const database = getDatabase()
-
-    const chat = database.chats.find(
-      (chat) => chat.id === params.id && chat.ownerId === session.user.id
+    const message = addMessage(
+      params.id as string,
+      session.user.id,
+      session.user.id,
+      content
     )
 
-    if (!chat)
-      return HttpResponse.json({ message: "Chat not found" }, { status: 404 })
-
-    const message: MessageInterface = {
-      id: Math.max(0, ...chat.messages.map((message) => message.id)) + 1,
-      userId: userId,
-      content,
-      createdAt: new Date().toISOString(),
-    }
-
-    chat.messages.push(message)
-    chat.lastMessage = message
-    chat.updatedAt = message.createdAt
-
-    saveDatabase(database)
-
-    publish(session.user.id, {
-      type: "message.created",
-      chatId: chat.id,
-      message,
-    })
+    if (!message) return notFound("Chat")
 
     return HttpResponse.json(message, { status: 201 })
   }),
@@ -143,18 +105,14 @@ export const handlers = [
   http.patch("/api/chats/:id/favorite", async ({ params, request }) => {
     const session = getSessionFromRequest(request)
 
-    if (!session)
-      return HttpResponse.json({ message: "Unauthorized" }, { status: 401 })
+    if (!session) return unauthorized()
 
     const body = (await request.json().catch(() => null)) as {
       isFavorite?: boolean
     } | null
 
     if (typeof body?.isFavorite !== "boolean")
-      return HttpResponse.json(
-        { message: "Invalid favorite value" },
-        { status: 400 }
-      )
+      return errorResponse(400, "VALIDATION_ERROR", "Invalid favorite value")
 
     const database = getDatabase()
 
@@ -162,8 +120,7 @@ export const handlers = [
       (chat) => chat.id === params.id && chat.ownerId === session.user.id
     )
 
-    if (!chat)
-      return HttpResponse.json({ message: "Chat not found" }, { status: 404 })
+    if (!chat) return notFound("Chat")
 
     chat.isFavorite = body.isFavorite
 
@@ -177,8 +134,7 @@ export const handlers = [
   http.get("/api/events", ({ request }) => {
     const session = getSessionFromRequest(request)
 
-    if (!session)
-      return HttpResponse.json({ message: "Unauthorized" }, { status: 401 })
+    if (!session) return unauthorized()
 
     let unsubscribe: (() => void) | undefined
 
@@ -209,8 +165,7 @@ export const handlers = [
   http.patch("/api/chats/:id/read", ({ params, request }) => {
     const session = getSessionFromRequest(request)
 
-    if (!session)
-      return HttpResponse.json({ message: "Unauthorized" }, { status: 401 })
+    if (!session) return unauthorized()
 
     const database = getDatabase()
 
@@ -218,8 +173,7 @@ export const handlers = [
       (chat) => chat.id === params.id && chat.ownerId === session.user.id
     )
 
-    if (!chat)
-      return HttpResponse.json({ message: "Chat not found" }, { status: 404 })
+    if (!chat) return notFound("Chat")
 
     chat.lastReadMessageId = chat.lastMessage?.id ?? 0
 

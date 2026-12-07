@@ -1,3 +1,4 @@
+import { API_URL } from "@/api/http"
 import type { MessageCreatedEvent } from "@/types/event.type"
 
 const wait = (ms: number, signal: AbortSignal): Promise<void> =>
@@ -54,7 +55,7 @@ export const eventsApi = {
     signal: AbortSignal,
     onConnected?: () => Promise<void>
   ): Promise<void> {
-    const response = await fetch("/api/events", {
+    const response = await fetch(`${API_URL}/events`, {
       headers: {
         Authorization: `Bearer ${token}`,
         Accept: "text/event-stream",

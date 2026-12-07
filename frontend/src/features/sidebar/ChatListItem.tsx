@@ -2,7 +2,7 @@ import { memo } from "react"
 import type { ChatInterface } from "@/types/chat.type"
 import { NavLink } from "react-router-dom"
 import { cn } from "cn"
-import { ChatAvatar } from "@/components/chatAvatar"
+import { ChatAvatar } from "@/components/ChatAvatar"
 import { Typography } from "@/components/ui/typography"
 import { useSessionStore } from "@/store/session.store"
 import { Star } from "lucide-react"
@@ -37,7 +37,7 @@ function ChatListItem({ chat }: ChatListItemProps) {
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <div className="flex justify-between">
-          <Typography as="h5" className="truncate text-nowrap">
+          <Typography as="h5" className="text-nowrap">
             {chat.title}
           </Typography>
 

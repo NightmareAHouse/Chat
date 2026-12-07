@@ -1,6 +1,8 @@
 import { create } from "zustand"
-import { sessionApi } from "@/mocks/services/sessions/session.api"
+import { sessionApi } from "@/api/session.api"
 import type { UserInterface } from "@/types/user.type"
+import { setAuthToken } from "@/api/http"
+import { getErrorMessage } from "@/api/errors"
 
 interface SessionStore {
   user: UserInterface | null
@@ -33,6 +35,7 @@ export const useSessionStore = create<SessionStore>()((set, get) => ({
         session = await sessionApi.createSession()
       }
 
+      setAuthToken(session.token)
       localStorage.setItem(STORAGE_KEY, session.token)
 
       set({
@@ -41,10 +44,7 @@ export const useSessionStore = create<SessionStore>()((set, get) => ({
       })
     } catch (error) {
       set({
-        error:
-          error instanceof Error
-            ? error.message
-            : "Failed to initialize session",
+        error: getErrorMessage(error, "Failed to initialize session"),
       })
     } finally {
       set({ isLoading: false })

@@ -1,7 +1,7 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import type { VariantProps } from "class-variance-authority"
-import { cn } from "@/lib/utils"
-import { buttonStyle } from "./button.style.ts"
+import { cn } from "cn"
+import { buttonStyle } from "./button.style"
 
 function Button({
   className,

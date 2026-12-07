@@ -1,6 +1,6 @@
 import { createElement, type ComponentPropsWithRef } from "react"
 
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 import {
   typographyDefaultWeights,
   typographyElements,

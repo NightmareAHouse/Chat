@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority"
 
 export const typographyElements = {
-  default: "p",
+  default: "span",
   p: "p",
   h1: "h1",
   h2: "h2",
@@ -9,7 +9,6 @@ export const typographyElements = {
   h4: "h4",
   h5: "h5",
   h6: "h6",
-  inline: "span",
   span: "span",
   label: "label",
   small: "small",
@@ -27,7 +26,6 @@ export const typographyStyle = cva("m-0 font-sans wrap-anywhere", {
       h4: "font-heading text-base leading-normal text-balance",
       h5: "font-heading text-sm leading-normal text-balance",
       h6: "font-heading text-[0.8125rem] leading-normal tracking-[0.08em] text-balance uppercase",
-      inline: "",
       span: "",
       label: "text-sm leading-normal",
       small: "text-sm leading-normal",
@@ -98,7 +96,6 @@ export const typographyDefaultWeights = {
   h4: "semibold",
   h5: "medium",
   h6: "medium",
-  inline: "normal",
   span: "normal",
   label: "medium",
   small: "normal",

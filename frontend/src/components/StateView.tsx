@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react"
 import { Typography } from "@/components/ui/typography"
 import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 type StateViewProps = {
   icon: LucideIcon
@@ -30,7 +30,7 @@ export function StateView({
       </Typography>
 
       {description && (
-        <Typography size="sm" color="muted">
+        <Typography as="p" size="sm" color="muted">
           {description}
         </Typography>
       )}

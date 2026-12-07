@@ -8,5 +8,3 @@ export interface MessageInterface {
 export type SendMessageResult =
   | { success: true; message: MessageInterface }
   | { success: false; error: string }
-
-export type CreateMessageDto = Pick<MessageInterface, "content" | "userId">

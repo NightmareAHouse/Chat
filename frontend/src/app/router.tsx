@@ -1,14 +1,28 @@
 import { createBrowserRouter, Navigate } from "react-router-dom"
 import ChatLayout from "@/layouts/ChatLayout"
-import ChatPage from "@/pages/ChatPage"
-import { MessagesSquare } from "lucide-react"
-import { StateView } from "@/components/stateView"
+import { LoaderCircle, MessagesSquare } from "lucide-react"
+import { StateView } from "@/components/StateView"
+import { Suspense } from "react"
+import { ChatPage } from "@/app/lazyPages"
+
+const chatPageFallback = (
+  <div className="flex h-full" role="status">
+    <StateView
+      icon={LoaderCircle}
+      title="Loading chat..."
+      iconClassName="animate-spin text-primary"
+    />
+  </div>
+)
 
 export const router = createBrowserRouter([
   {
     path: "/",
     element: <Navigate to="/chat" replace />,
   },
+
+  { path: "*", element: <Navigate to="/chat" replace /> },
+
   {
     path: "/chat",
     element: <ChatLayout />,
@@ -27,7 +41,11 @@ export const router = createBrowserRouter([
       },
       {
         path: ":id",
-        element: <ChatPage />,
+        element: (
+          <Suspense fallback={chatPageFallback}>
+            <ChatPage />
+          </Suspense>
+        ),
       },
     ],
   },

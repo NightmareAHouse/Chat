@@ -1,64 +1,49 @@
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { useState } from "react"
-import { cn } from "@/lib/utils"
 import { CircleAlert, SendHorizontal } from "lucide-react"
 import type { SendMessageResult } from "@/types/messages.type"
+import { cn } from "cn"
+import { useDraftMessage } from "@/hooks/useDraftMessage"
 
-type ChatBottomProps = {
-  sendMessageHook: (content: string) => Promise<SendMessageResult | undefined>
+type ChatFooterProps = {
+  onSend: (content: string) => Promise<SendMessageResult | undefined>
   isSending: boolean
-  draftMessage: string
-  setDraftMessage: (content: string) => void
+  chatId?: string
 }
 
 export default function ChatFooter({
-  sendMessageHook,
-  isSending = false,
-  draftMessage,
-  setDraftMessage,
-}: ChatBottomProps) {
-  const [message, setMessage] = useState(draftMessage)
+  chatId,
+  onSend,
+  isSending,
+}: ChatFooterProps) {
+  const { draftMessage, setDraftMessage } = useDraftMessage(chatId)
   const [error, setError] = useState<string | null>(null)
 
-  const onChange = (context: string) => {
-    setDraftMessage(context)
-    setMessage(context)
-  }
+  const canSend = !isSending && draftMessage.trim() !== ""
 
-  const sendMessage = async () => {
-    const content = message.trim()
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
 
-    if (!content || isSending) return
+    if (!canSend) return
 
-    const originalMessage = message
+    const content = draftMessage
 
     setError(null)
     setDraftMessage("")
-    setMessage("")
 
-    try {
-      const result = await sendMessageHook(content)
+    const result = await onSend(content)
 
-      if (!result?.success) {
-        setMessage(originalMessage)
-        setError(result?.error ?? "Failed to send message")
-      }
-    } catch (error) {
-      setMessage(originalMessage)
-      setError(
-        error instanceof Error ? error.message : "Failed to send message"
-      )
+    if (result && !result.success) {
+      setDraftMessage(content)
+      setError(result.error)
     }
   }
 
   return (
     <form
       className="flex shrink-0 flex-col gap-2 px-6 py-4"
-      onSubmit={(e) => {
-        e.preventDefault()
-        void sendMessage()
-      }}
+      onSubmit={handleSubmit}
     >
       {error && (
         <div
@@ -81,23 +66,21 @@ export default function ChatFooter({
           )}
           placeholder="Write a message..."
           aria-label="Message"
-          disabled={isSending}
-          value={message}
-          onChange={(e) => onChange(e.target.value)}
+          value={draftMessage}
+          onChange={(e) => setDraftMessage(e.target.value)}
           onKeyDown={(e) => {
             const { key, shiftKey, nativeEvent } = e
 
             if (key !== "Enter" || shiftKey || nativeEvent.isComposing) return
 
             e.preventDefault()
-            sendMessage()
+            e.currentTarget.form?.requestSubmit()
           }}
         />
         <Button
           type="submit"
-          disabled={isSending || !message.trim()}
+          disabled={!canSend}
           aria-label="Send message"
-          variant="default"
           size="lg"
           className="self-end rounded-full"
         >

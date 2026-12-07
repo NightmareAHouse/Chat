@@ -1,35 +1,40 @@
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
 import { Typography } from "@/components/ui/typography"
 import { memo } from "react"
-import {
-  messageBubbleRowStyle,
-  messageBubbleTextStyle,
-  messageBubbleTimeStyle,
-} from "./messageBubble.style"
+import { cn } from "cn"
 
 type MessageBubbleProps = {
   text: string
   createdAt: string
-  userMessage?: boolean
+  isOwn?: boolean
   isPending?: boolean
 }
 
 function MessageBubble({
   text,
   createdAt,
-  userMessage = false,
+  isOwn = false,
   isPending = false,
 }: MessageBubbleProps) {
-  const timeCreateMessage = new Date(createdAt).toLocaleTimeString("en-GB", {
+  const time = new Date(createdAt).toLocaleTimeString("en-GB", {
     hour: "2-digit",
     minute: "2-digit",
   })
 
   return (
-    <div className={messageBubbleRowStyle({ userMessage })}>
-      <Bubble variant={userMessage ? "default" : "card"} pending={isPending}>
+    <div
+      className={cn(
+        "flex w-full min-w-0 items-center justify-start gap-2",
+        isOwn && "flex-row-reverse"
+      )}
+    >
+      <Bubble variant={isOwn ? "default" : "card"} pending={isPending}>
         <BubbleContent>
-          <Typography as="p" color="inherit" className={messageBubbleTextStyle}>
+          <Typography
+            as="p"
+            color="inherit"
+            className="wrap-anywhere whitespace-pre-wrap"
+          >
             {text}
           </Typography>
         </BubbleContent>
@@ -39,9 +44,9 @@ function MessageBubble({
         as="default"
         color="muted"
         size="sm"
-        className={messageBubbleTimeStyle}
+        className="shrink-0 content-center tabular-nums"
       >
-        {timeCreateMessage}
+        {time}
       </Typography>
     </div>
   )

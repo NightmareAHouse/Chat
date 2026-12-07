@@ -1,15 +1,13 @@
-import { Tabs, TabsContent, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs, TabsContent, TabsTrigger, TabsList } from "@/components/ui/tabs"
 import { useChats } from "@/hooks/useChats"
-import ChatListItem from "@/widgets/sidebar/components/chatListItem"
-import { TabsList } from "@/components/ui/tabs"
+import ChatListItem from "@/features/sidebar/ChatListItem"
 import { MessagesSquare, Star } from "lucide-react"
-import { StateView } from "@/components/stateView"
+import { StateView } from "@/components/StateView"
 
-export default function ChatLists() {
-  const { sortedChats } = useChats()
-  const { favoriteChat, notFavoriteChat } = sortedChats
+export default function ChatList() {
+  const { sortedOthersChats, sortedFavoritesChats } = useChats()
 
-  if (!favoriteChat.length && !notFavoriteChat.length)
+  if (!sortedOthersChats.length && !sortedFavoritesChats.length)
     return (
       <StateView
         icon={MessagesSquare}
@@ -27,18 +25,18 @@ export default function ChatLists() {
 
       <div className="flex flex-col gap-1">
         <TabsContent value="all">
-          {favoriteChat.map((chat) => (
+          {sortedFavoritesChats.map((chat) => (
             <ChatListItem key={chat.id} chat={chat} />
           ))}
 
-          {notFavoriteChat.map((chat) => (
+          {sortedOthersChats.map((chat) => (
             <ChatListItem key={chat.id} chat={chat} />
           ))}
         </TabsContent>
 
         <TabsContent value="favorites">
-          {favoriteChat.length ? (
-            favoriteChat.map((chat) => (
+          {sortedFavoritesChats.length ? (
+            sortedFavoritesChats.map((chat) => (
               <ChatListItem key={chat.id} chat={chat} />
             ))
           ) : (
